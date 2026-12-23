@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beanie-docs-theme"
+version = "0.1.0"
+description = "The shared dark docs theme for JustBeanie projects, built on Material for MkDocs"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["mkdocs-material==9.8.3"]
+
+[project.entry-points."mkdocs.themes"]
+beanie = "beanie_docs"
+
+[project.entry-points."mkdocs.plugins"]
+beanie = "beanie_docs.plugin:BeaniePlugin"
+
+[tool.setuptools]
+packages = ["beanie_docs"]
+
+[tool.setuptools.package-data]
+beanie_docs = ["*.html", "*.yml", "partials/*.html", "assets/*"]

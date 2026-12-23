@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block styles %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'assets/beanie.css' | url }}">
+  {% set yarn = config.extra.beanie %}
+  <style>
+    :root {
+      --yarn: {{ yarn.main }};
+      --yarn-light: {{ yarn.light }};
+      --knit: url("{{ yarn.tile }}");
+      --knit-width: {{ yarn.width }}px;
+      --knit-height: {{ yarn.height }}px;
+    }
+  </style>
+{% endblock %}
+
+{% block fonts %}
+  {{ super() }}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+{% endblock %}
+
+{% block hero %}
+  {% if page and page.meta and page.meta.hero %}
+    {% set hero = page.meta.hero %}
+    <section class="bn-hero">
+      <div class="bn-hero__inner md-grid">
+        <div class="bn-hero__copy">
+          <h1>{{ hero.title }}</h1>
+          <p>{{ hero.text }}</p>
+          <div class="bn-hero__actions">
+            {% for action in hero.actions %}
+              <a class="md-button{% if loop.first %} md-button--primary{% endif %}" href="{{ action.url | url }}">{{ action.label }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        {% if hero.image %}
+          <img class="bn-hero__image" src="{{ hero.image | url }}" alt="{{ hero.alt }}">
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+  <div class="bn-knit" aria-hidden="true"></div>
+{% endblock %}
