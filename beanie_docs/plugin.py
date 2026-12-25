@@ -13,6 +13,7 @@ from mkdocs.config import base, config_options
 from mkdocs.config.defaults import MkDocsConfig
 from mkdocs.exceptions import PluginError
 from mkdocs.plugins import BasePlugin
+from mkdocs.structure.pages import Page
 
 # Yarn name -> (main color, light color for links and active text).
 YARNS = {
@@ -97,10 +98,19 @@ class BeanieConfig(base.Config):
 
     yarn = config_options.Choice(tuple(YARNS), default="ember")
     chart = config_options.Type(str, default=DEFAULT_CHART)
+    card = config_options.Type(str, default="")
+    card_alt = config_options.Type(str, default="")
 
 
 class BeaniePlugin(BasePlugin[BeanieConfig]):
     """Apply the shared setup to a site."""
+
+    def on_page_context(self, context, page: Page, config: MkDocsConfig, nav):
+        """Stop on a banner that motion.js could not move."""
+        layers = (page.meta.get("hero") or {}).get("layers") or []
+        if len(layers) > 4:
+            raise PluginError("beanie: a banner can have at most four layers")
+        return context
 
     def on_config(self, config: MkDocsConfig) -> MkDocsConfig:
         """Add the shared extensions and hand the colors to the templates."""
@@ -113,6 +123,8 @@ class BeaniePlugin(BasePlugin[BeanieConfig]):
                 **options,
                 **(config.mdx_configs.get(name) or {}),
             }
+        if self.config.card and not (config.site_url and self.config.card_alt):
+            raise PluginError("beanie: `card` also needs `card_alt` and the site's `site_url`")
         main, light = YARNS[self.config.yarn]
         tile, width, height = knit(self.config.chart, main, light)
         config.extra["beanie"] = {
@@ -121,5 +133,7 @@ class BeaniePlugin(BasePlugin[BeanieConfig]):
             "tile": tile,
             "width": width,
             "height": height,
+            "card": self.config.card,
+            "card_alt": self.config.card_alt,
         }
         return config

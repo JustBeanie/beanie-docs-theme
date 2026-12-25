@@ -3,6 +3,7 @@
 {% block styles %}
   {{ super() }}
   <link rel="stylesheet" href="{{ 'assets/beanie.css' | url }}">
+  <link rel="stylesheet" href="{{ 'assets/motion.css' | url }}">
   {% set yarn = config.extra.beanie %}
   <style>
     :root {
@@ -20,8 +21,50 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
 {% endblock %}
 
-{% block hero %}
+{% block extrahead %}
+  {{ super() }}
+  {% set shared = config.extra.beanie %}
+  {% if shared.card and page and page.canonical_url %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ page.title }}{% if not page.is_homepage %} · {{ config.site_name }}{% endif %}">
+    <meta property="og:description" content="{{ page.meta.description or config.site_description or '' }}">
+    <meta property="og:url" content="{{ page.canonical_url }}">
+    <meta property="og:image" content="{{ config.site_url }}{{ shared.card }}">
+    <meta property="og:image:alt" content="{{ shared.card_alt }}">
+    <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
   {% if page and page.meta and page.meta.hero %}
+    {% for layer in page.meta.hero.layers or [] %}
+      <link rel="preload" as="image" href="{{ layer | url }}">
+    {% endfor %}
+  {% endif %}
+{% endblock %}
+
+{% block hero %}
+  {% if page and page.meta and page.meta.hero and page.meta.hero.layers %}
+    {% set hero = page.meta.hero %}
+    {% set size = hero.size or [1942, 809] %}
+    <section class="bn-banner" aria-labelledby="bn-title">
+      <div class="bn-landscape" aria-hidden="true">
+        <div class="bn-scene" style="--w: {{ size[0] }}; --h: {{ size[1] }}">
+          {% for layer in hero.layers %}
+            <img src="{{ layer | url }}" width="{{ size[0] }}" height="{{ size[1] }}" alt="">
+          {% endfor %}
+        </div>
+      </div>
+      <div class="bn-banner__inner md-grid">
+        <div class="bn-banner__copy">
+          <h1 id="bn-title">{% for line in hero.title.splitlines() %}{{ line }}{% if not loop.last or hero.accent %}<br>{% endif %}{% endfor %}{% if hero.accent %}<span>{{ hero.accent }}</span>{% endif %}</h1>
+          <p>{{ hero.text }}</p>
+          <div class="bn-hero__actions">
+            {% for action in hero.actions %}
+              <a class="md-button{% if loop.first %} md-button--primary{% endif %}" href="{{ action.url | url }}">{{ action.label }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  {% elif page and page.meta and page.meta.hero %}
     {% set hero = page.meta.hero %}
     <section class="bn-hero">
       <div class="bn-hero__inner md-grid">
@@ -41,4 +84,9 @@
     </section>
   {% endif %}
   <div class="bn-knit" aria-hidden="true"></div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script type="module" src="{{ 'assets/motion.js' | url }}"></script>
 {% endblock %}
