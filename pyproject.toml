@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "beanie-docs-theme"
-version = "0.1.0"
+version = "0.2.0"
 description = "The shared dark docs theme for JustBeanie projects, built on Material for MkDocs"
 readme = "README.md"
 requires-python = ">=3.12"

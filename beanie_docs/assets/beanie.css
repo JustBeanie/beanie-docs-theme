@@ -7,6 +7,7 @@
   --seam: #3a405c;
   --chalk: #eceaf4;
   --chalk-soft: #b9bad0;
+  --ground: var(--night); /* behind a layered banner */
 
   --md-hue: 230;
   --md-default-bg-color: var(--night);
@@ -93,7 +94,8 @@
   border-radius: 0.6rem;
 }
 
-.md-button {
+.md-button,
+.md-typeset .md-button {
   display: inline-block;
   padding: 0.5rem 1rem;
   border: 2px solid var(--seam);
@@ -103,10 +105,14 @@
   font-weight: 700;
 }
 
-.md-button:hover,
-.md-typeset .md-button:hover {
-  border-color: var(--yarn-light);
-  background: transparent;
+.md-typeset .md-button {
+  margin: 0 0.4rem 0.5rem 0;
+}
+
+.md-button:is(:hover, :focus),
+.md-typeset .md-button:is(:hover, :focus) {
+  border-color: var(--yarn);
+  background: color-mix(in srgb, var(--yarn) 14%, var(--night));
   color: var(--yarn-light);
 }
 
@@ -117,8 +123,8 @@
   color: #151724;
 }
 
-.md-button--primary:hover,
-.md-typeset .md-button--primary:hover {
+.md-button--primary:is(:hover, :focus),
+.md-typeset .md-button--primary:is(:hover, :focus) {
   border-color: var(--yarn-light);
   background: var(--yarn-light);
   color: #151724;
@@ -159,6 +165,10 @@ label:focus-visible {
   text-underline-offset: 0.2em;
 }
 
+.md-typeset :is(p, li, td) > a.md-button {
+  text-decoration: none;
+}
+
 .md-typeset p > a:hover,
 .md-typeset li > a:hover,
 .md-typeset td > a:hover {
@@ -191,7 +201,7 @@ label:focus-visible {
 }
 
 /* The hero already carries the page's title. */
-.bn-hero ~ .md-main .md-content__inner > h1 {
+:is(.bn-hero, .bn-banner) ~ .md-main .md-content__inner > h1 {
   display: none;
 }
 

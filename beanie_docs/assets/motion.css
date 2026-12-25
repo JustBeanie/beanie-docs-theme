@@ -1,0 +1,156 @@
+/* What moves, the same on every site. Nothing here moves when a visitor asks for reduced motion. */
+
+/* Links to a place on the page glide there. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Buttons rise and catch a sweep of light when you point at them, and sink when you press.
+   A My Home Assistant badge is a link around a picture, and does the same. */
+.md-button,
+.md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img) {
+  --glow: var(--yarn);
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.2, 1.6, .4, 1), box-shadow .3s, color .2s, background-color .2s, border-color .2s;
+}
+.md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img) {
+  --glow: #18bcf2;
+  display: inline-block;
+  border-radius: 99px;
+  line-height: 0;
+}
+.md-button::before,
+.md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%);
+  transform: translateX(-110%);
+}
+.md-button:not(.md-button--primary)::before { opacity: .4; }
+:is(.md-button, .md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img)):is(:hover, :focus-visible) {
+  box-shadow: 0 .5rem 1.4rem -.3rem color-mix(in srgb, var(--glow) 55%, transparent);
+  transform: translateY(-3px);
+}
+:is(.md-button, .md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img)):is(:hover, :focus-visible)::before {
+  transform: translateX(110%);
+  transition: transform .65s ease-out;
+}
+:is(.md-button, .md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img)):active {
+  transform: scale(.96);
+  transition-duration: .08s;
+}
+
+/* The copy button's icon pops into a check mark once the text is copied (motion.js). */
+.md-code__button { transition: color .25s, transform .3s cubic-bezier(.2, 1.6, .4, 1); }
+.md-code__button:is(:hover, :focus-visible) { transform: scale(1.2); }
+.md-code__button:active { transform: scale(.85); transition-duration: .08s; }
+.md-code__button.bn-copied { color: var(--yarn) !important; }
+.md-code__button.bn-copied::after {
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 20.4 1.6 13l2.8-2.8L9 14.8 19.6 4.2 22.4 7z'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--check) !important;
+  mask-image: var(--check) !important;
+  animation: bn-pop .45s cubic-bezier(.2, 1.6, .4, 1);
+}
+@keyframes bn-pop { from { transform: scale(.2) rotate(-40deg); } }
+
+/* The layered banner: pictures of one size, stacked back to front. motion.js moves them. */
+.bn-banner {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid var(--seam);
+  background: var(--ground);
+}
+.bn-landscape { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; container-type: size; }
+.bn-scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * var(--w) / var(--h)));
+  aspect-ratio: var(--w) / var(--h);
+  transform: translate(-50%, -50%);
+}
+.bn-scene img { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+.bn-banner__inner { padding: clamp(2rem, 6vw, 5rem) 1.2rem; }
+.bn-banner__copy { max-width: 48%; }
+.bn-banner h1 {
+  margin: 0;
+  color: var(--chalk);
+  font: 700 var(--title-size, clamp(2.1rem, 5vw, 3.55rem))/1 "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+.bn-banner h1 span { color: var(--yarn); }
+.bn-banner p { max-width: 32ch; margin: 1.1rem 0 1.5rem; font-size: .98rem; line-height: 1.5; text-wrap: pretty; }
+.bn-banner .md-button:not(.md-button--primary, :hover, :focus-visible) { background: color-mix(in srgb, var(--ground) 85%, transparent); }
+
+/* A picture in layers: it drifts in its frame on scroll, and zooms when you point at its link.
+   Each layer is 7% bigger than the frame on every side, which is the room it has to move.
+   motion.js takes --drift from 0 to 1. The layers start in line and the back sinks the most.
+   Never the other way around: that would show what the front covers. */
+.md-typeset .bn-window {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 8 / 5;
+  border-radius: .6rem;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  background: var(--felt);
+  transition: outline-color .3s;
+}
+.md-typeset .bn-window img {
+  position: absolute;
+  top: -7%;
+  left: -7%;
+  width: 114%;
+  max-width: none;
+  height: 114%;
+  translate: 0 calc(var(--drift, .5) * var(--depth, 3%) - 4%);
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+.bn-window img:nth-child(1) { --depth: 8%; --zoom: 1.05; }
+.bn-window img:nth-child(2) { --depth: 5.5%; --zoom: 1.13; }
+.bn-window img:nth-child(3) { --depth: 3%; --zoom: 1.24; }
+a:is(:hover, :focus-visible) .bn-window { outline-color: var(--yarn); }
+a:is(:hover, :focus-visible) .bn-window img { transform: scale(var(--zoom, 1.05)); }
+
+@media (min-width: 801px) {
+  /* A shade behind the words, where the picture would be too bright. */
+  .bn-landscape::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ground) 70%, transparent), color-mix(in srgb, var(--ground) 65%, transparent) 38%, transparent 52%);
+  }
+}
+@media (min-width: 1550px) {
+  .bn-banner__inner { display: flex; align-items: center; min-height: 33rem; }
+  .bn-banner__copy { flex: 1; }
+}
+@media (max-width: 1050px) {
+  .bn-scene { left: 54%; transform: translate(-54%, -50%); }
+}
+@media (max-width: 800px) {
+  /* The words come first and the picture sits below them. */
+  .bn-scene { top: auto; bottom: 0; left: 90%; width: 151%; transform: translateX(-90%); }
+  .bn-scene img:first-child { mask-image: linear-gradient(transparent, black 12%); }
+  .bn-banner__inner { padding: 1.8rem 1rem calc(62vw + .7rem); }
+  .bn-banner__copy { max-width: 100%; }
+  .bn-banner h1 { font-size: var(--title-size-small, clamp(2.2rem, 11.5vw, 3.6rem)); }
+  .bn-banner p { max-width: 40ch; margin: .9rem 0 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-button,
+  .md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img),
+  .md-code__button,
+  .md-typeset .bn-window,
+  .md-typeset .bn-window img { transition: none; transform: none !important; translate: none; }
+  .md-button::before,
+  .md-typeset a[href^="https://my.home-assistant.io/redirect/"]:has(> img)::before { display: none; }
+  .md-code__button.bn-copied::after { animation: none; }
+  .bn-scene img { transform: none !important; }
+}
